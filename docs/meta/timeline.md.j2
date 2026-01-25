@@ -1,0 +1,23 @@
+---
+draft: false
+title: "Demo: timeline.js"
+active: true 
+tags: ['meta']
+---
+
+{% import 'macros/base.j2' as macros -%}{% import 'macros/site.j2' as site -%}{% import 'macros/timeline.j2' as timeline -%}{% import 'macros/tufte.j2' as tufte -%}
+{%- block extrahead %} {{timeline.init(mkdocs)}}{% endblock %}
+
+## Timeline Demo
+
+A timeline.js / mkdocs demo.
+
+{{timeline.embed_timeline([
+        { "content": "Ludwig's Ladder", "start": "1918-01-01" },
+        { "content": "Heisenberg's Uncertainty", "start": "1926-01-01" },
+        { "content": "Tarski's Undefinability Theorem", "start": "1930-01-01" },
+        { "content": "Popper's Two Fundamental Problems", "start": "1930-01-01" },
+        { "content": "Gödel's Incompleteness Theorems", "start": "1931-01-01" },
+        { "content": "Schrödinger's Cat", "start": "1935-01-01" },
+        { "content": "Turing's Halting Problem", "start": "1936-01-01" } 
+    ], start='1915-01-01', end='1941-06-01' )}}

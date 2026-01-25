@@ -1,0 +1,75 @@
+{# https://visjs.github.io/vis-timeline/docs/timeline/#Styles #}
+
+{# Example Usage: #}
+{# {{tufte.blockquote("main text",footer="Henri Matisse", cite="thèmes et variations")}} #}
+{% macro blockquote(main,footer='',cite='') %}
+{%if cite.startswith('http')%}{%set cite='<a href='+cite+'>'+cite.split('/')[-1]+'</a>'%}{%endif%}
+<div class="epigraph">
+		<blockquote><p>{{main}}</p>
+	<footer>{{footer}}{%if cite%}, <cite>{{cite.replace('_', ' ').replace('-',' ').title()}}</cite>{%endif%}</footer>
+	</blockquote>
+</div>
+{%- endmacro -%}
+
+{% macro wiki(link,lang='en',label='',topic='', style="border-bottom:unset;") -%}
+{%if link.startswith('http')%}{%set label=label or link.split('/')[-1]%}{%else%}{%set label=label or link%}{%set link='https://'+lang+'.wikipedia.org/wiki/'+label%}{%endif%}
+{% if '#' in label and not topic %}{%set topic=label.split('#')[-1]%}{%set label=label.split('#')[0]%}{%else%}{%set topic=''%}{%endif%}<small><strong>wiki://</strong>&nbsp;</small><cite><a href="{{link}}" style="{{style}}">{{label.replace('_',' ').replace('-',' ').replace('%28','(').replace('%29',')').title()}}{{', <cite class=topic>on '+topic.replace('_', ' ')+'</cite>' if topic else ''}}</a> </cite>
+{%- endmacro -%}
+
+{% macro arxiv(link,label='',topic='', style="border-bottom:unset;") -%}
+{%if link.startswith('http')%}{%set label=label or link.split('/')[-1]%}{%else%}{%set label=label or link%}{%endif%}
+{% if '#' in label and not topic %}{%set topic=label.split('#')[-1]%}{%set label=label.split('#')[0]%}{%else%}{%set topic=''%}{%endif%}<small><strong>arxiv://</strong>&nbsp;</small><cite><a href="{{link}}" style="{{style}}">{{label.replace('_',' ').replace('-',' ').title()}}{{', <cite class=topic>on '+topic.replace('_', ' ')+'</cite>' if topic else ''}}</a> </cite>
+{%- endmacro -%}
+
+{% macro github(link,label='',topic='', style="border-bottom:unset;") -%}
+{%set label=label or '/'.join(link.split('/')[-2:])%}{%if link.startswith('http')%}{%else%}{%set link='https://github.com/'+link%}{%endif%}
+{% if '#' in label and not topic %}{%set topic=label.split('#')[-1]%}{%set label=label.split('#')[0]%}{%else%}{%set topic=''%}{%endif%}<small><strong>github://</strong>&nbsp;</small><cite><a href="{{link}}" style="{{style}}">{{label.replace('_',' ').replace('-',' ').title()}}{{', <cite class=topic>on '+topic.replace('_', ' ')+'</cite>' if topic else ''}}</a> </cite>
+{%- endmacro -%}
+
+{% macro gist(link='',label='', topic='', style="border-bottom:unset;") -%}
+{%if link.startswith('http')%}{%set label=label or link.split('/')[-1]%}{%else%}{%set label=label or link%}{%set link='https://gist.github.com/'%}{%endif%}
+<small><strong>gist://</strong>&nbsp;</small><cite><a href="{{link}}" style="{{style}}">{{label.replace('_',' ').title()}}{{', <cite class=topic>on '+topic.replace('_', ' ')+'</cite>' if topic else ''}}</a> </cite>
+{%- endmacro -%}
+
+
+{#NB: not finished! #}
+{% macro yt(link='',label='', topic='', style="border-bottom:unset;") -%}
+{%if link.startswith('http')%}{%set label=label or link.split('/')[-1]%}{%else%}{%set label=label or link%}{%set link='https://www.youtube.com/'%}{%endif%}
+<small><strong>gist://</strong>&nbsp;</small><cite><a href="{{link}}" style="{{style}}">{{label.replace('_',' ').title()}}{{', <cite class=topic>on '+topic.replace('_', ' ')+'</cite>' if topic else ''}}</a> </cite>
+{%- endmacro -%}
+
+{% macro layout_columns(col1="col1-default",col2="col2-default",style1='',style2='')%}
+<section class="col1"><div class="col1 {{'markdown' if 'img' not in col1 else ''}}" style="{{style1}}">
+{{col1}}
+	</div>
+	<div class="col2 {{'markdown' if 'img' not in col2 else ''}}"  style="{{style2}}">
+{{col2}}
+</div></section>
+{%- endmacro -%}
+
+{% macro subtitle(txt='') -%}
+<div class="subtitle_outer"><div class=subtitle id="outer"><p class="subtitle">{{txt}}</p></div></div>
+{%- endmacro -%}
+
+{% macro layout13(col1="col1-default",col2="col2-default")%}
+{{layout_columns(col2=col2, col1=col1, style1='flex:1',style2='flex:3')}}
+{%- endmacro -%}
+{% macro layout31(col1="col1-default",col2="col2-default")%}
+{{layout13(col2=col1, col1=col2)}}
+{%- endmacro -%}
+
+{% macro layout11(col1="col1-default",col2="col2-default")%}
+{{layout_columns(col2=col2, col1=col1, style1='flex:1',style2='flex:1')}}
+{%- endmacro -%}
+{% macro layout21(col1="col1-default",col2="col2-default")%}
+{{layout_columns(col2=col2, col1=col1, style1='flex:2',style2='flex:1')}}
+{%- endmacro -%}
+{% macro layout23(col1="col1-default",col2="col2-default")%}
+{{layout_columns(col2=col2, col1=col1, style1='flex:2',style2='flex:3')}}
+{%- endmacro -%}
+
+{% macro meme(mkdocs='', pre='',post='',img='')%}
+<center><strong>{{pre}}<br/>
+{{img}}
+<br/>{{post}}</strong></center>"
+{%- endmacro -%}

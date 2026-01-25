@@ -1,0 +1,25 @@
+{# https://visjs.github.io/vis-timeline/docs/timeline/#Styles #}
+
+{% macro init(mkdocs) %}
+<link rel="stylesheet" href="{{mkdocs.site_relative_url}}/css/vis-timeline-graph2d.min.css?v=2" />
+<script src="{{mkdocs.site_relative_url}}/js/vis-timeline-graph2d.min.js"></script>
+{%- endmacro -%}
+
+{% macro embed_timeline(data,start='',end='',width='98%') %}
+<div style="width:{{width}};" id="tl-visualization-container"></div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        // DOM element where the Timeline will be attached
+        var container = document.getElementById("tl-visualization-container");
+        var items = new vis.DataSet([{%for item in data%}{%set _=item.update(({'id':loop.index}))%}{{item}}{{',' if not loop.last else ''}}{%endfor%}]);
+        var timeline = new vis.Timeline(
+            container, items, 
+            {   selectable:false, moveable: false, 
+                {%if start%}start:'{{start}}',{%endif%}
+                {%if end%}end:'{{end}}',{%endif%}
+            });
+    }, 100); 
+});
+</script>
+{%- endmacro -%}

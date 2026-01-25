@@ -1,0 +1,102 @@
+site_env: dev
+site_name: heredoc
+
+site_url: https://mattvonrocketstein.github.io/heredoc
+# site_source_url: https://github.com/mattvonrocketstein/heredoc
+
+theme:
+  # WARNING: requires custom versions.html!
+  prev_next_buttons: false
+  # glyph_page: site-glyph.svg
+  glyph_page: arrow-big-down-line.svg
+  glyph_home: square-asterisk.svg
+  toc_icon: >-
+   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 26 26" fill="currentColor" class="icon icon-tabler icons-tabler-filled icon-tabler-square-rounded-letter-h"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M11.676 2.001l.324 -.001c7.752 0 10 2.248 10 10l-.005 .642c-.126 7.235 -2.461 9.358 -9.995 9.358l-.642 -.005c-7.13 -.125 -9.295 -2.395 -9.358 -9.67v-.325c0 -7.643 2.185 -9.936 9.676 -9.999m2.324 4.999a1 1 0 0 0 -1 1v3h-2v-3a1 1 0 0 0 -.883 -.993l-.117 -.007a1 1 0 0 0 -1 1v8a1 1 0 0 0 2 0v-3h2v3a1 1 0 0 0 .883 .993l.117 .007a1 1 0 0 0 1 -1v-8a1 1 0 0 0 -1 -1" /></svg>
+  collapse_navigation: yes
+  name: readthedocs
+  prev_next_buttons_location: none
+  features:
+    - content.code.annotate
+    - content.code.copy
+    - navigation.expand
+    # - navigation.top
+    # - toc.integrate
+  font:
+    code: Rasa
+  logo: img/logo.png
+  custom_dir: docs/theme
+  highlightjs: true
+  hljs_style: agate
+  hljs_languages:
+    - makefile
+    - bash
+  icon:
+    repo: fontawesome/brands/git-alt
+# nav: 
+#     - foo: bar
+#     - tractatus: tractatus
+  # - Overview:
+  #   - 'Index': 'index.md'
+  #   - 'AI / ML':
+  #     - 'Checklist': 'checklist.md'
+  #   - 'PLT':
+  #     - 'compose.mk': 'checklist.md'
+  # - 'Demos':
+  #   - "Pythonic ISPL": "demos/pythonic.md"
+  #   - "PydanticAI Agents -> ISPL": "demos/pydantic-ai.md"
+  #   - "Specification Algebra": demos/spec-algebra.md
+  #   - "MCP": "demos/mcp.md"
+  # - 'Reference':
+  #   - 'Python API': 'api/'
+  #   - 'Schemas & Pydantic Models': schema/index.md
+  #   - 'ISPL Primitives': 'isplref.md'
+  #   - 'Logical Operators': 'opref.md'
+  # - 'Extra':
+  #   - 'Logic Overview': 'logic.md'
+  #   - 'Epistemics in Model Checkers': 'epistemics-in-model-checkers.md'
+  #   - 'Knowledge vs Belief': 'doxastic.md'
+  # - 'Resources':
+  #   - 'Project Source': 'https://github.com/mattvonrocketstein/heredoc/'
+  #   - 'All References & Footnotes': 'refs.md'
+
+#https://github.com/mkdocs/mkdocs-redirects
+# https://github.com/six-two/mkdocs-toggle-sidebar-plugin
+plugins:
+  - toggle-sidebar:
+      javascript: ./js/toggle-sidebar.js
+      enabled: True
+      show_navigation_by_default: False
+      show_toc_by_default: False
+  #   button_toggle_icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"></path></svg>'  
+  # - autolinks
+  - redirects:
+      redirect_maps:
+        # 'index.md': 'overview.md'
+        'tractatus.md': tractatus-logico-language-modelus.md 
+        'mat.md': matrioshka.md 
+
+# https://squidfunk.github.io/mkdocs-material/reference/lists/#using-definition-lists
+# https://python-markdown.github.io/extensions/admonition/
+markdown_extensions:
+  - footnotes 
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - abbr
+  - def_list
+  - attr_list
+
+docs_root: docs
+site_dir: site
+pip_default_version: v1.0
+extra_javascript:
+  - https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js
+  # - https://visjs.github.io/vis-timeline/standalone/umd/vis-timeline-graph2d.min.js
+  # docs/theme/js/vis-timeline-graph2d.min.js
+extra:
+  version: " "
+
+extra_css:
+  - css/tufte.css
+  # styles/vis-timeline-graph2d.min.css
+  # - https://visjs.github.io/vis-timeline//styles/vis-timeline-grcss2d.min.css

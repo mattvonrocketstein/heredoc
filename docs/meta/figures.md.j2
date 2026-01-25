@@ -1,0 +1,83 @@
+{% import 'macros/base.j2' as macros -%}{% import 'macros/site.j2' as site -%}
+
+<hr>
+
+### Figures 
+
+Using img_link with reset class:
+
+{{macros.img_link("meta-fig1.png", mkdocs, "58%",align='center', class=" ")}}
+
+{# --------------- #} <hr class=middling> 
+
+Using `img_link class=cli_output align=center`:
+
+```bash {.cli_example .language-bash}
+$ ./demos/cmk/xephyr.cmk 
+```
+{{macros.img_link("meta-fig2.png", mkdocs, "95%", align='center',class="cli_output")}}
+
+{# --------------- #} <hr class=middling> 
+
+Fixed width, no args:
+
+{{macros.img_link("meta-fig2.png", mkdocs, "350px")}}
+
+---------------------
+
+### Embedding Collapsed-Includes 
+
+Using `macros.collapsed_include(includes/lorem-ipsum.md)`:
+
+{{macros.collapsed_include('includes/lorem-ipsum.md', title="Lorem Ipsum")}}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {setTimeout(function() {
+  addImageToHeader('lorem-ipsum','../img/reflection.svg')
+}, 100);});
+</script>
+
+
+{{macros.figure_table([{"figure":"mmd-example-1", "title":"platform example the first"}],mkdocs=mkdocs,title='table title')}}
+
+{# --------------- #} <hr class=middling> 
+
+**no cols and 2 items:**
+
+{{macros.figure_table([
+    {"figure":"mmd-example-1", "title":"platform example the first"},
+    {"figure":"mmd-example-2", "title":"platform example the 2nd"},
+    ], mkdocs=mkdocs, title='table title')}}
+
+{# --------------- #} <hr class=middling> 
+
+**3 cols and 2 items:**
+
+{{macros.figure_table([
+    {"figure":"mmd-example-1", "title":"platform example the first"},
+    {"figure":"mmd-example-2", "title":"platform example the 2nd"},
+    ], mkdocs=mkdocs, cols=3, title='table title')}}
+
+{# --------------- #} <hr class=middling> 
+
+**3 cols and 5 items:**
+
+{{macros.figure_table([
+    {"figure":"mmd-example-1" },
+    {"figure":"mmd-example-2" },
+    {"figure":"mmd-example-1" },
+    {"figure":"mmd-example-2" },
+    {"figure":"mmd-example-1" },
+    ], mkdocs=mkdocs, diagram_source='#', cols=3, title='table title')}}
+
+{# --------------- #} <hr class=middling> 
+
+**figure_framed:**
+
+{{macros.figure_framed("mmd-example-1", mkdocs=mkdocs, cols=3, title='table title',diagram_source='#', )}}
+
+---------------------
+
+### Diagrams
+
+* [https://github.com/benfred/venn.js/](https://github.com/benfred/venn.js/)

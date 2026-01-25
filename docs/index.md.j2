@@ -1,0 +1,15 @@
+<br/>
+
+**Heredoc**
+:   *A file literal or input stream literal; a section of source treated as if it were a separate file.*
+:   *Also the name of this place for write-ups of various experiments, essays, and notes.* 
+:   *This page intentionally left blank.*
+: &nbsp;
+
+----------------
+
+
+{#% include "includes/all-tags.md.j2" %}
+{% set caption="<strong>Published Pages<strong>"%}
+{% set all_pages=bash('make docs.pages.pub', load_json=True)%}
+{% set pages=all_pages%} {%include "includes/page-table.md.j2" %#}

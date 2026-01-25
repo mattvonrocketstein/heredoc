@@ -1,0 +1,4 @@
+{% set by_tags=bash('make docs.pages.tags', load_json=True)%}
+**Tags**
+:   {% for tag, _ in by_tags.items() %}[{{tag}}](tags/#{{tag}}){%if not loop.last%}, {%endif%}{%endfor%}
+: &nbsp;

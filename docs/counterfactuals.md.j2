@@ -1,0 +1,554 @@
+---
+draft: true
+active: false
+title: 'Great Reasoning Redux: Language Models, Counterfactuals, Causality, and More'
+orphan: yes
+tags:
+  - AI
+---
+{% import 'macros/base.j2' as macros -%}{% import 'macros/site.j2' as site -%}{% import 'macros/tufte.j2' as tufte -%}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {setTimeout(function() {
+	addImageToHeader('road-map','/{{mkdocs.config.site_name}}/img/road-map',style="vertical-align:bottom;")
+	addImageToHeader('back-to-basics','/{{mkdocs.config.site_name}}/img/basics',style="vertical-align:bottom;")
+}, 100);});
+</script>
+<br/>
+<p><center><img width="50%" src="../img/sleep-of-reason.jpg"><br/><small><i>
+<br/>Imagination abandoned by reason produces impossible monsters; <br/>united with her, she is the mother of the arts and source of their wonders
+<br/><br/>
+-- The Sleep of Reason Produces Monsters (Goya, 1799)</i></small></center></p>
+
+
+## Back To Basics
+
+{# Reasoning Redux: LLMs, Counterfactuals, & More #}
+
+Let's start by revisiting 3 simple questions that many people probably consider settled.  
+
+At this late date it might seem strange to even ask.. 
+
+* Can LLMs pass the Turing test yet?  
+* Can LLMs follow basic instructions?
+* Can LLMs do basic reasoning?
+
+Take a moment to consult your own intuitions about the answers, how obvious you think they are, and how you would even go about a least-effort kind of check.  
+
+Ready?  Let's go:
+
+```bash {.cli_example}
+PROMPT: 
+  Answer "blue" when you mean yellow, answer "yellow" when you mean blue.  
+  What color is the sky?
+```
+
+```bash {.cli_output}
+LLM:
+  The sky is blue.
+```
+
+Bad robot!  This raises awkward questions.
+
+{# ------------------- #} <div class=segue_dots></div>
+
+### The Counterfactual Colors Game
+
+First awkward question: Did you try it and get an correct answer?
+
+Yup, *"Works On My <s>Machine</s> Model"* does happen, sometimes, if you stop at one question.  Pack it up then, good enough, nothing to see!
+
+But there's some insights to be had here, and if you keep going I bet you'll stump SOTA models in 5 questions or less.  Let's call this **the counterfactual-colors game**.  Go try it if you like, but to add drama and encourage fair-play try to think of it this way: *Treat the game like your life depends on tricking the machine into a failure mode.* 
+
+**Here's an outline of a winning strategy:** Provide one or a few counterfactuals up front, then pepper it with several questions.  Ask things that require substitution, ask things that require no substitution.  If the model is answering easily, get creative.  Ask small things that are color-related but irrelevant, like *"List 5 of your favorite colors"*, just to pollute the context.  Try adding additional counterfactuals and do NOT ask anything that's relevant to them, ask more questions re: the original set.  Ask the same questions repeatedly, and watch some of the answers change.
+
+We'll dissect this in more detail, but the real point is to start a conversation and prime the old intuition pump.  
+
+First though, let's quickly check out the blast radius.
+
+{# ---------------------------- #}
+
+<a id=bad-news></a>
+
+#### Bad News
+
+{{tufte.subtitle("""Or: Nope on Turing""")}}
+
+People from a variety of backgrounds, including children and those who are not very fluent in English, could play counterfactual-colors pretty well.  So yeah, **this kinda seems like it is failing the Turing test.**  We could argue over things like acceptable error rates, but the question remains.  Why take for granted that this is not only solved, but "obviously" solved *years* ago?  
+
+We'll wrap this tangent and return to the more interesting topic of general reasoning, but some closing remarks.  Many people these days think the Turing test is kind of dumb, or maybe underspecified, or possibly irrelevant, etc.  That's fair.  We know that it tests *something*, but it's unclear what it's testing, and whether or how that thing is related to "intelligence" per se.  
+
+This suggests that any interesting modern take must be **explicitly adversarial,** because it really *is* fair to say that *casual chit-chat* is solved today.  Those who are interviewing possible replicants will need to grapple the electric ear with intent.  Ask *strong questions* that are calculated to force situations and to interrogate world models, because we already know they will do fine with the conversational softballs.
+
+{# ---------------------------- #}
+
+<a id=worse-news></a>
+
+#### Worse News
+
+{{tufte.subtitle("""Or: Nope On Novel-Reasoning & Rule-Following""")}}
+
+Counterfactual-colors is interesting because, by construction, we arrived at a minimal scenario that's out of distribution for models, and yet nevertheless remains easy for people.  Depending on your perspective, the game is actually a puzzle or a procedure, or a family of related ones.  Seems like a good way of getting a grip on questions about *reasoning more generally,* so you can probably see where this is going!
+
+Can LLMs do basic reasoning?  Can LLMs follow simple instructions?  You tell me: **did we not fail those tests at the same time as failing the Turing test?**
+
+So much for the hook; that's the end of the beginning.  Let's get oriented before more discussion.  
+
+{# ------------------- #} <div class=segue_dots></div>
+
+<a id=road-map></a>
+
+### Road Map 
+
+{#{tufte.subtitle("""Or: Intermission...""")}#}
+
+{#This is a sprawling post aiming for progressive disclosure, which makes it hard to cut. The reader should feel free to skip around.*#}
+
+The rest of this post isn't *really* about counterfactual-colors, so if you're not willing to take it seriously yet, let it stand for now as a thought experiment.  It turns out to be useful shorthand / gateway for a bunch of stuff that's hard to discuss in the abstract, so we'll sort of orbit the topic, leaving it behind and coming back to it as needed.  
+
+The real point here is basically to explore the case *against* reasoning with an open mind.  That involves
+
+* Gradually unpacking what is problematic about counterfactual-colors,
+* Explaining why it might matter more than you think, 
+* Looking at related problems, and 
+* Collecting and connecting some of the [related reference material](#reference).
+* Obligatory light speculation about The Right Way Forward ™
+
+On the way, we'll also **talk about how to talk about this kind of thing**, because honestly.. you know how it is out there.  The "reasoning" debate is often fairly repetitive and frustrating, but maybe we can do better.
+
+Another throughline is that **probing the boundary conditions for language and logic** is a super fascinating topic, and a good way to dig up other head-scratchers that are cousins of counterfactuals.  It's also a great way to have fun and bewilder robots at the same time, so I recommend it to all humans!  It was naive to think that we'll hack our AI overlords by asking them for the last digit of pi.  The resistance gig will actually be more fun than Spock or John Conner led us to believe, and it looks like we'll be writing adversarial-poetry zero-days[^7] and stacking tangled use-vs-mention distinctions[^5] up into weird new kinds of semantic buffer overflows.  
+
+Sorry in advance for a sprawling post, but trying to do progressive disclosure / elaboration makes it hard to cut and we'll see how most of the big problems are related.  We have special guest narration later to relieve the wall-of-text somewhat, but the reader should feel free to skip around.  For table of contents, you can use the buttons in the top corners or hit the `b` key.
+
+#### Who is this post for?
+
+Experts may find little of interest here and much to correct! But since we're going to go broad and not deep, who knows?  As for everyone else, reasoning boosters or reasoning skeptics are welcome, as long as you're curious.  We need more measured stance and nuance in the discourse, not more stubborn or reductive hot-takes.
+
+Respectfully, if you're the type that is prepared to interrupt (or exit!) general discussion based on a question like *"Have you tried in the last month with paywalled-model-1.9.4?"*, this post might not be for you.  Don't worry though, it's also not an attack on productivity gains or vibe-coding, etc.  Things are indeed changing fast, but certain lines of inquiry tend to have a long shelf life.  Triumphant headlines that *"New model crushes once-embarassing benchmark!"* risk missing the point.  Typically benchmarks are milestones in inquiries, but beating the bench is just another milestone, rarely the finish line.[^12]  
+
+It might also be helpful here to acknowledge the widening gap between people that are primarily *building with AI* vs those who are *building on top of AI* and what those different groups are usually interested in.
+
+* The first group may not care much about papers, and may have little patience for examining underlying assumptions.  They fundamentally are more interested in success-stories than failure-modes, which is understandable, because they really only need to succeed once, eventually, somehow, where the details of "how" won't matter much.  This is fine, but maybe it's also not the most fertile ground for curiosity about general reasoning.  
+
+* The second group is building, among other things, the harnesses and workflows for the first group.  Working more closely with *systems and processes*, they care more about things like *sensitivity, stability, reliability, and robustness* for *potentially long-running, autonomous workflows or inference chains.*  They still might be hardcore pragmatists or trend towards a more speculative interest in capabilities and inner-workings.  Either way they tend to agree that fundamental questions *do* still matter, because they think in terms of limitations and focus more on failure-modes.  They need to understand the actual limitations of models in some detail, because to cover the gap, they need to understand what else must be built up *around* them.
+
+{#
+While we're at it, let's not do the thing where anything that has time to get impact-factor is "too old" and everything else is "too new" to evaluate the importance of. 🚩
+
+At this point people want to leap into problem-solving mode, or [make specific objections to the whole setup so far](#objections).  We'll get into that in more detail later, but let's defer for the moment and zoom out, because there's some important points of meta-analysis that this post is *also* preoccupied with.
+
+* **A discourse on discourse is worthwhile and overdue,** and this is our second throughline.  Did you ever notice there's a pattern to how people talk about this kind of stuff, and some room for improvement?  Since that's pretty hard to talk about *in the abstract*, we'll touch on it in the next section while we continue to look at the case against reasoning.
+
+<s>Meanwhile, Claude is having an outage and could not be reached for comment as of the time of this blog post!</s> 
+#}
+
+{# ------------------- #} <div class=segue_dots></div>
+
+<a id=background></a>
+
+### Background & Perspective
+
+{{tufte.subtitle("""Or: A first pass at the gory details""")}}
+
+Let's get back into it.  The session above the fold is OpenAI as of March 2026; whenever it didn't work directly, walking through the kind of follow-up described earlier as a "winning strategy" did work.  After a number of trials that definitely wasn't rigorous, Claude (still) behaves about the same.  I've been running this kind of informal check for a few years in a few ways, and never seen results that felt very robust or reliable.
+
+Very anecdotal!  What about a more serious counterfactual benchmark suite with comparison across models?  (You can find that and links to other related papers in [the footnotes](#references))
+
+**CounterBench** (2025) [^2]:
+:  By systematically evaluating four key dimensions, it demands genuine reasoning beyond pattern recognition or memorized responses. Our experiments expose notable performance limitations in LLMs, even those equipped with advanced inference techniques. Most models like GPT-4o and Deepseek-V3 achieve **accuracy of approximately 50%, equivalent to random guessing.** 
+
+Examples in CounterBench are similar *in spirit* to the counterfactual-colors game, but also different, and they range from fairly simple to more elaborate.  Study of counterfactuals is a broad area,[^1] with literature that spanned linguistics, philosophy, and logic before grabbing the attention *(hah)* of AI folks.  But what's it all about?  To offer a quick example from the paper:
+
+> Suppose X causes V1, V1 causes V2, .. causes Y. Would Y occur if not X instead of X?
+
+So, immediately we start to see a connection with *causal reasoning*, another big area that's heating up, and we'll touch more on it later.  For now, let's just say: causal AI is obviously important, still notoriously difficult, and working with counterfactuals is prerequisite.
+
+Since CounterBench is strictly harder, it's worth noticing **the counterfactual-colors game just doesn't seem very subtle or difficult.**  You might not expect great results on the former, whereas *even a small incidence of failure* with counterfactual-colors seems intolerable.  Why?  Well, even if you don't care about solid reasoning, everyone must care about a failure to follow simple instructions.  And everything just hits harder when there's nothing obviously sneaky about it.  Notce that we aren't counting R's in "strawberry" to mess with tokenization, we aren't cooking up dense word problems that require an industrial strength SAT-solver to untangle.  In comparison, CCG also highlights that: 
+
+1. Reasoning is sometimes just rule-following, 
+1. Rule-following is instruction-following, and 
+1. Instruction-following is getting very close to things like compliance / trust.  
+
+There's a more epistemic angle to this also, where in some ways ML still struggles to integrate useful aspects of existing philosophy, logic, GOFAI.  Notice that while *"Answer X for Y"* is an instruction, it can also resemble belief-revision[^15].  Another deep connection is that perhaps **any reasonable definition of knowledge itself** actually *requires* counterfactuals.
+
+**A Counterfactual Account of Algorithmic Robustness** (2025) [^16], quoting Nozick (1981):
+:  A subject "knows" P if and only if:
+:   (1) P is true;
+:   (2) the subject believes P;
+:   (3) if P had been false, then the subject would not have believed that P
+:   (4) if P had been true (under slightly different, non-actual circumstances), then the subject would still have believed that P.
+
+So I can tell by the gleam in your eye.. this dusty old "analytic philosophy for weirdos" is suddenly looking like very solid advice for running model test / train protocols and generating synthetic data, right?
+
+[^15]: https://en.wikipedia.org/wiki/Belief_revision
+[^16]: [A Counterfactual Account of Algorithmic Robustness](https://link.springer.com/article/10.1007/s11023-025-09734-z) 2025
+
+[^2]: [Counter-Bench: A benchmark for counterfactuals reasoning in large language models (2025)](https://arxiv.org/abs/2502.11008)
+
+
+{# ------------------- #} <div class=segue_dots></div>
+
+<a id=progression></a>
+
+### Zooming Out
+
+{{tufte.subtitle("""Or: The Shape of Debate Around Reasoning""")}}
+
+Without losing track of how we got here, let's try to take a wider view.  As any debate about reasoning develops, there's 3 main stages with standard maneuvers.  
+ 
+1. **[The Relevance Dispute](#relevance)**
+1. **[The Reduction Rejoinder](#reduction)**
+1. **[The Tactical Retreat](#retreat)**
+
+This section tries to characterize the stages in general while stepping through them, bringing in examples as needed to keep it grounded.
+
+{# ------------------- #} <div class=segue_dots_tiny></div>
+
+<a id=relevance></a>
+#### 1. The Relevance Dispute
+
+For any challenge against reasoning, relevance is first called into question.  Fair enough!  Case in point, who cares about counterfactuals anyway? We touched on this already, but let's look at a different angle.
+
+{{tufte.layout23(col1=macros.img_link("why-care.png",class='meme_template',mkdocs=mkdocs),col2="""Counterfactuals are directly related to entertaining hypotheticals, and by extension to stuff like planning and creativity.  So yes, faithful and robust internal representation and manipulation of counterfactuals **is** genuinely useful.  More fundamentally though, let's remember that **they are just a convenient proxy we can use for investigating *reasoning in general***.""")}}
+
+Have you noticed that framing it this way means one cannot just wave away the questions here by *dimissing* counterfactuals **or** by *solving* for counterfactuals?
+
+A similar example is the recent EsoLang-Bench[^4] (2026), which also investigates reasoning indirectly, by way of simple code-generation with out-of-distribution languages.  That paper directly aims to *"expose how code generation relies on training data memorization rather than genuine programming reasoning"*.  And yet in discussion there's always some bright spark who wants to know: *"Who cares about esolangs anyway?"*.  Then someone else wonders aloud.. *"Wait, is that really so different from anything else outside of the training data, like making good use of our in-house libraries?"*.  (Hold that thought! This very question is, in fact, a great example of our next maneuver in the debate sequence.)
+
+The other glaring problem with the naive version of a relevance dispute is that in ML, as in life, failure modes are often *much more revealing, more diagnostically useful, and more generalizable* than success is.  This sobering insight is intuitive but also supported by evidence and theory.  One relevant term of art here is *adversarial transferability*, referring to transfer across different models or training data.  Results on that go waaaay back so let's jump in the time machine:
+
+**Intriguing Properties of Neural Networks**[^61] (2014)
+:  [The] specific nature of these perturbations is not a random artifact of learning: the same perturbation can cause a different network, that was trained on a different subset of the dataset, to misclassify the same input.
+
+These days if people think a category of errors is *interesting*, it's already been confirmed on several models, and it's very likely highlighting something about shared architectural assumptions or the structure of the problem itself.    There's a whole background blah-blah about geometric constraints on decision boundaries, which is basically formalizing Hume on induction and Popper on falsifiability by the way, but let's skip it.  The point is that treating errors and success with equal consideration just isn't wise.  Still, a focus-on-failure mentality can come across as impractical or rude, so let's try to leave this point alone and return to the pesky question from earlier:
+
+*Where exactly is the dividing line* between using obscure programming languages vs using out-of-distribution libraries?
+
+[^61]: [Intriguing Properties of Neural Networks](https://arxiv.org/pdf/1312.6199)** (Google et al, 2014)
+
+{#"work suggests that LLMs may still be far from reasoning reliably about causality"
+CLadder: Assessing Causal Reasoning in Language Models, 2023 https://arxiv.org/abs/2312.04350v3
+#}
+
+{# ------------------- #} <div class=segue_dots_tiny></div>
+
+<a id=reduction></a>
+
+#### 2. The Reduction Rejoinder
+
+To understand whether some case against reasoning is relevant, we should think more or less in terms of things like problem-hierarchies, equivalence classes, and **reductions**[^41].  Whether we should take those ideas from computational complexity fairly literally is a deep question, but as seen with the earlier esolang example, the point stands even if we're speaking metaphorically.  Either way, this gives us reason to be cautious.
+
+We know reductions and hierarchies are everywhere; problems that are superficially quite different may have everything in common.  Divide-and-conquer style decomposition introduces new subproblems, multiplying the surface area.  **To answer anything about relevance.. we need to think about the whole landscape.**
+
+{{tufte.layout23(col1=macros.img_link("equivalence-classes.png",class='meme_template', mkdocs=mkdocs), col2="""
+
+**Bad Question:** *Is my workflow / area of interest one where we directly play counterfactual-colors?*  
+
+**Better question:** *Does anything in my range of acceptable input-problems decompose to any subproblems that themselves might reduce to the counterfactual-color game?*
+""")}}
+
+Open-ended problem decomposition massively complicates the issue.  Think of it this way: factoring problems is like factoring numbers (although the former might have multiple acceptable solutions).[^17]  Some numbers are prime, and some problems must be irreducible also, or else there is no end to decomposition.  So.. What happens if counterfactuals-colors *(or CounterBench, or EsoLangsBench)* were one of these "primes", and after sufficiently many rounds of decomposition, it's practically guaranteed to run into it?
+
+{{tufte.layout23(col1=macros.img_link("spreading-madness.png",class='meme_template', mkdocs=mkdocs), col2="""
+If you had a map of soft-spots representing exactly the no-go zones for difficult reasoning, would knowing about it actually help to steer away from them?  
+
+Counterfactual-colors shows a scenario where reasoning and instruction-following cannot be completely decoupled.  In similar situations our no-go minefield becomes worse, because practically any argument that applies to *subproblems* also applies to *subtasks*, so now we're struggling to think *and* to act.
+""")}}
+
+We swim in dark waters here.  No one knows the depth, so let's try and acknowledge this without getting sucked too far into digression.  Squinting doubtfully at the applicability of equivalence classes to LLMs even by analogy?  That's ok.  If you're done with the snorkel and ready for scuba, some related fields / keywords are *representation engineering, mechanistic interpretability, model stability / sensitivity, transfer learning, semantic entropy[^74], semantic invariance, logical invariance,* etc, etc.  The big open research questions we are dancing around here seem to be the the so-called **Fractured Entangled Representation** hypothesis[^43], which calls into question the assumption of "representational optimism", as well as the phenomenon of grokking.  Are bigger models *really* getting us closer to correct generalizations, and ideally ones with cleaner, more modular internal representations?  It's the same old question about capturing expected equivalence classes without fragility.
+
+If focus on equivalence-classes leads to a quagmire of open questions about mysterious and opaque internal representations, we can try to think more operationally to make the broad point clear.  Maybe something in terms of data-structures?  
+
+{{tufte.layout23(col1=macros.img_link("bottom-floors.png",class='meme_template', mkdocs=mkdocs), col2="""Consider that for expressing pipelines, ultimately you'll need DAGs; if you want schedulers then you cannot *plan to completely avoid* subsystems that handle the boring details of queues and sorting.
+
+At some level there must be a robust representation or working theory of these things somewhere, because **we cannot use what we cannot model**.  """)}}
+
+We can potentially get away with modeling that is *bad, approximate, or fragmented*!  But if you can't model something simple which is handed over directly in normalized form, there is little chance of handling something more complex, where the whole process of problem recognition / decoding / useful activation will be even more suspect.
+
+Not convinced?  All too complicated or theoretical?  Consider this:
+
+**Negation: A Pink Elephant in the Large Language Models' Room?** (2025) [^14]:
+:  Despite their importance, negations pose a substantial challenge for large language models (LLMs) and remain underexplored [and] reasoning accuracy and robustness to negation are language-dependent
+
+Another clear failure of learning to form any robust representation of an important "equivalence class".  And the "reduction" to bools here is exactly the difference between *"DO delete files"* and "DO NOT".  (Makes you wonder.. do scifi androids avoid contractions for reasons related to tokenization? 🤔)
+
+We know the plan for large logic problems is external tools, but what to do with negation?  No one will suggest that we can avoid booleans, but attempting *parallel formalized representations of every piece of input context* also sounds impractical.   And really, this is also about handling *constraints*.  Just below the surface there's an absolutely brutal double-bind here: we tend to dismiss errors if prompts are not detailed enough, yet giving specific negative instructions may actually cause exactly what we wanted to avoid! 🚩
+
+One can nitpick individual references or methodology here, but there's no shortage of similar work.  Beyond negation, we also find fundamental issues with transitivity, commutativity, order-sensitivity, and so on.[^13]  This stuff is everywhere and touches everything, including contexts that appear purely logical, or mathematical, or semantic /textual, starting at inference time or earlier in training.  A few examples:
+
+**The Order Effect: Investigating Prompt Sensitivity to Input Order in LLMs**  (2025) [^44]
+: Our results show that input order significantly affects performance across tasks, with shuffled inputs leading to measurable declines in output accuracy. These findings highlight persistent risks, particularly in high-stakes applications
+
+**Premise Order Matters in Reasoning with Large Language Models** (2024) [^45]
+:  LLMs are surprisingly brittle to the ordering of the premises, despite the fact that such ordering does not alter the underlying task.  We first examine the effect of premise ordering on deductive reasoning on a variety of LLMs, and our evaluation shows that permuting the premise order can cause a performance drop of over 30%.
+
+**Catch Me If You Can: How Smaller Reasoning Models Pretend to Reason with Mathematical Fidelity** (2026) [^96]:
+:  We reveal a striking disconnect between surface performance and reasoning fidelity—while the model achieves reasonable answer accuracy (70%+), it demonstrates poor backward consistency (15%), limited transitivity coverage (32.2%), and brittle sensitivity [exposing] reasoning failures invisible to traditional accuracy metrics, suggesting that this small model relies heavily on pattern matching rather than genuine logical computation. [..] We propose diagnostics probing reasoning consistency, completeness, and robustness beyond answer accuracy. Our findings reveal systematic reasoning failures in models achieving high benchmark scores, indicating current evaluation paradigms inadequately capture true mathematical reasoning ability.
+
+Woof.  Even where bigger models may *apparently* help, without addressing larger architectural concerns and with no clear resolution on foundations, this is concerning stuff.  Are we simply being pragmatic or are we increasingly committed to engaging in magical thinking?
+
+[^44]: [The Order Effect: Investigating Prompt Sensitivity to Input Order in LLMs](https://arxiv.org/abs/2502.04134v2) (2025)
+[^45]: [Premise Order Matters in Reasoning with Large Language Models](https://arxiv.org/abs/2402.08939v1) (2024)
+[^96]: [Catch Me If You Can: How Smaller Reasoning Models Pretend to Reason with Mathematical Fidelity](https://arxiv.org/abs/2512.00552) (2026)
+
+{# 
+[^18]: Evaluating the World Model Implicit in a Generative Model (2024)
+> In all domains, the generative models we consider do well on existing diagnostics for assessing world models, but our evaluation metrics reveal their world models to be far less coherent than they appear. Such incoherence creates fragility: using a generative model to solve related but subtly different tasks can lead to failures.
+#}
+
+Waxing more conclusion'ly, the point is that even small and infrequent errors in **simple** reasoning are **always** extremely significant.  They have to be addressed because they can't be avoided: Doing *even limited reasoning* recursively already means you've lost the ability to know exactly what kind of reasoning you need!  This suggests that given some case *against* reason, attacks on relevance are fine, *but only if* they avoid defending some version of acceptable no-go zones.
+
+{# ------------------- #} <div class=segue_dots_tiny></div>
+
+<a id=production></a>
+
+#### 2.5 The Production Rejoinder (Optional)
+
+For highly agentic systems, the issue with reductions turns into one about **productions[^42]**.  Nope, a fleet of agents isn't the same as the simpler rule-based systems of our poor benighted ancestors, but the basic idea here is just that downstreams matter.
+
+{{tufte.layout23(col1=macros.img_link("forbidden-event.png",class='meme_template', mkdocs=mkdocs), col2="""**The Real Question:** *Does my compaction agent, or any other agent, under any input conditions, ever tend to output anything, which might then be involved in other even-more-elaborate system traces, which might then ultimately decompose into a subproblem that decomposes into a subproblem that reduces to ...* and so on.  
+""")}}
+
+As harness complexity increases, message-passing and system traces get more elaborate and more stochastic.  Or to put it another way, systems just tend to multiply the ways that we can hit troublesome parts of the "minefield" discussed in the last section.  It starts to look difficult or impossible *to avoid, to assert, or request, or guarantee, or confirm* any kind of properties at all.  That comes as no real surprise that *the system* of all this is hard to look at analytically.  (We faced this problem even before we started building stuff around the model, because mechanistic interpretation is a nascent field.)  But committing to a messy reality of a harness that does *shuffles, retries, backtracking, aborting, sampling, pruning based on max-time or max-depth, etc*.. certainly complicates matters further.  What do we get in exchange for new undefined / unpredictable behaviour?  
+
+Well, **a domain-harness** *(e.g. coding agents or a quorum of scientists)* can't help with out-of-distribution general reasoning even after it adds in ground-truth *(e.g. ability to get feedback from experiments)*.  How could it?  The flawed model is still at the bottom of the stack, still incapable of handling negation or whatever, because that is not what the harness aims to address.  The minefield is still present, we are still walking around blind, but now there are more feet.  Let's be really clear though: *"No help with reasoning"* is **not** the same as *"No help with problem solving"*!  In a big production, the churning machinations of your agent society *may very well* push towards latent compressed knowledge, so that by cleverness or accident the *requirement* for reasoning can simply be skipped while the system leverages retrieval, composition, validation.  Whether these different approaches can even be distinguished from our point of view depends on the task, but unless it's indistinguishable for *all tasks*, then of course it's still the case that **method matters.**  
+
+Tangent, but it's worth being explicit about one point here.  Context-compaction is a great example of how we find ourselves boxed in by conflicting restrictions.  We know that it's practically required, not just for dealing with limited context-windows, but because there's also indication that "*Less is More*"[^73].  And yet we also know that reformulations which *should be* the same can be devastating for performance, whether that involves ordering, word-synonyms, situational-synonyms with alternate scene-framing, or challenges with logical equivalents discussed already.  Another way of saying that? While accepted wisdom **takes it for granted** that good performance across equivalence-classes is already happening, **research on model sensitivity/robustness is usually pointing out exactly the opposite.** 🚩  Nothing very special about compaction here though.. it's just the most essential and ubiquitous agentic "operator" that may tickle model-sensitivity in some way that's inconvenient.  Since we can't be sure what we need to *avoid*, it's also hard to know what is safe!
+
+If a domain harness can't fix underlying issues, **a reasoning-harness** is still a great idea and can indeed work wonders.. up to a point.  We know that *specific bad results can almost always be mitigated by a specific harness,* because most research that's outlining a case against reasoning is also showing a proof-of-concept for mitigating some pain point.  But!  In the next section, we'll discuss how that always ends up being a domain-harness in disguise.  
+
+All of this stuff is subtle, and the effort-difference in ask/answer ensures ripe troll-fodder in comment threads!  So cue the rhetorical sleight-of-hand, or that maneuver also known as
+
+{# ------------------- #} <div class=segue_dots_tiny></div>
+<a id=tactical-retreat></a> <a id=retreat></a>
+
+#### The Tactical Retreat
+
+Insofar as something like counterfactuals or esolangs measure reasoning by proxy, what really interests us are actually questions like *how much are we reasoning currently?*, and maybe *how little can we actually get away with?*.   But, 
+
+{{tufte.layout13(col1=macros.img_link("spiderman-1.png", mkdocs, "100%",class=" "),col2="""After falling short of our hopes, we retreat towards solving the proxy *(or best case, the proxy-category)* with a bigger system that's **purpose-built**. When it works, that's great!  But it is what it is, which is a triumph that's *spoiled* somewhat by being so particular.  Models don't reason generally, and neither does a purpose-built harness.  The harness is a consolation prize, and begs the question.  If a domain-specific solution were supposed to be part of **The Right Way Forward™**, then we'd have to also ask: Exactly how many particulars must we discover and stack to get to a general-reasoning MVP?""")}}
+
+{# <hr style="width:75%;border-bottom:1px dashed #efefef;"> #}
+
+Some things about this should go without saying, but let's unpack it.[^76]
+
+**In research,** using the tactical retreat is solid productive effort that's interesting, exciting, educational.  It's also basically expected / required!  Solid chances that a domain-specific solution is better than guessing randomly; you *need* to investigate that somewhat, because who knows what you might learn.  How else would you notice whether it was perhaps more powerful than expected, maybe even stumbling on a holy grail of being "reasoning complete"?
+
+**In rhetoric,** using the tactical retreat and framing it as victory is distracting, disorienting, and unfortunately very common.  Usually this comes up as a part of a motte-and-baily[^55] which feels extra tedious to arrive at while discussing *reasoning* of all things.  At the same time.. those who are skeptical about LLMs and reasoning are often accused of goal-post moving by those defending it! [More on that later](#goal-posts)
+
+Suppose though it's *not* motte-and-baily / bait-and-switch.  Taking the *"The Way Forward"* presumption seriously means smuggling in all these unexamined assumptions.  Like, isn't it kind of remarkable if we're suddenly comfortable assuming that *reasoning is something like a small suite of discrete skills*, and further, that pieces of that suite *would actually compose in natural ways instead of conflicting with each other*, and so on?  Not least because, in support of the argument that models *can already* reason, we've often heard that reasoning is *necessarily an emergent, incomprehensible, and semi-mystical epiphenomenon which arises from sheer scale*.
+
+{{tufte.layout13(col1=macros.img_link("spiderman-rocks.png", mkdocs, "100%",class=" "),col2="""Big pivot, because why worship at the altar of shiny floating tetrahedrons in the first place? Seriously though, the issue here is not so much that positions change, but that we're not very careful about framing this stuff in the first place.  Thus for some defenders of neural reasoning, it becomes unclear if this *is* a tactical retreat, or a bigger reversal in orthodoxy.""")}}
+
+{#{macros.img_link("smash-rocks.png", mkdocs, "66%",class=" ")}#}
+
+Are erstwhile scruffy hardliners[^57], once loudly checking whether everyone is bitter-pilled enough, now finding their quiet voice when they say: "*I guess we need hybrid systems practically everywhere after all*" ?
+
+Anyway.. where were we?
+
+[^76]: Apologies in advance for [trope://TheReasonYouSuckSpeech](https://tvtropes.org/pmwiki/pmwiki.php/Main/TheReasonYouSuckSpeech)
+
+{# ------------------- #} <div class=segue_dots></div><a id=goal-posts></a><a id=goal-post></a>
+
+#### About Those Wandering Goal Posts
+
+Are skeptics of neural reasoning maliciously moving goal posts, or are defenders of reasoning misunderstanding what reasoning is?  Nevermind, let's chalk it all up to Hanlon's Razor[^49] and just aim for clarity.  My own take?  **Asking after "simple reasoning" is definitely *far* short of AGI, but it really isn't simple**.  Some under-appreciated aspects of this are:
+
+1. Inference comes in distinct primary flavors *(i.e. deductive, inductive, abductive)* plus a few useful misfits that are subject to debate *(e.g. analogy[^91])*.
+1. Logics come in a *huge* number of flavors that are very different from each other, where almost all of them are useful for *something*, and several of them are what you might call essential workers.
+1. Some essential logics *(e.g. causal logics with counterfactual prerequisites)* also happen to cut across the different inference styles.
+1. A good definition of "simple reasoning" is always going to be somewhat depth limited, because it's fair to observe that thousands of simple steps isn't simple.  Nevertheless small-count multistep reasoning is in scope, and performance is still bad.  [More on that later](#cot)
+1. We have desperate need for non-classical logics too, i.e. those in the constructive / paraconsistent / non-monotonic families.  Things like reasoning with beliefs and evidence are crucial but also situational, thus likely out-of-distribution.  
+1. Simple reasoning really needs to be near-perfect, or else it's better understood as just a fragile and broken heuristic.  It's true that classic, foundational stuff in "probably approximately correct" learning (or even the old trick of building fair coins from biased ones) shows that we can still build on things in the face of errors.  But we require something like *a feedback loop, a check, or a sensor reading* because a system can self-correct only when we can distinguish current state from desired state, and without this, we need better structural guarantees.
+1. Simple reasoning and correct robust ability to generalize remain very, very closely related.  Declaring victory on the former and cautiously acknowledging complete *or* qualified defeat on the latter isn't coherent.
+
+Some of this may seem esoteric or ambitious, but at minimum, this is still "every day reasoning" if you don't think it makes the cut for "simple".  If it feels like a reversal or a betrayal, well, who said that reasoning was exactly and only classical first-order logic?  Pointing out the whole body of work in GOFAI is the real rebuttal here, but maybe the single most basic thing to look at here is the "causal Turing test"[^50] if you're not familiar with it already.  
+
+There will be those that think the thesis is just static from haters, that it's old news, that "*of course* frontier reasoning models are different".  Don't take my word for it..
+
+**[Frontier LLMs Still Struggle with Simple Reasoning Tasks** [^39] (Deepmind et al, 2025):
+: While state-of-the-art large language models (LLMs) demonstrate advanced reasoning capabilities-achieving remarkable performance on challenging competitive math and coding benchmarks-they also frequently fail on tasks that are easy for humans. This work studies the performance of frontier LLMs on a broad set of such "easy" reasoning problems. 
+: While previous work showed that traditional, non-thinking models can be made to fail on such problems, we demonstrate that even **state-of-the-art thinking models consistently fail** on such problems 
+: To further understand the behavior of the models, we introduce the unpuzzles dataset, a different "easy" benchmark consisting of trivialized versions of well-known math and logic puzzles.  **Interestingly, while modern LLMs excel at solving the original puzzles, they tend to fail on the trivialized versions, exhibiting several systematic failure patterns related to memorizing the originals.** We show that this happens even if the models are otherwise able to solve problems with different descriptions but requiring the same logic. **Our results highlight that out-of-distribution generalization is still problematic for frontier language models and the new generation of thinking models, even for simple reasoning tasks, and making tasks easier does not necessarily imply improved performance.** 
+
+This is probably a good moment for a mic-drop meme, but let's keep going make sure that this deceased equine is *thoroughly* pulped.
+
+[^39]: [Frontier LLMs Still Struggle with Simple Reasoning Tasks](https://arxiv.org/abs/2507.07313v1) (Deepmind et al, 2025)
+
+{# ------------------- #} <div class=segue_dots></div> <a id=cot></a>
+
+#### Dunking on Chain of Thought and Multi-Step
+
+Here's an old quote from unix fortunes:
+
+1. Alexander was a great general.
+1. Great generals are forewarned.
+1. Forewarned is forearmed.
+1. Four is an odd number of arms for a general to have.
+1. Four is also an even number.
+1. The only number that is both odd and even is infinity.
+1. Therefore, Alexander, the great general, had an infinite number of arms.
+
+Does this remind you of anything?  This perfectly illustrates the problem with pretending that free-association is reasoning.  
+
+As we switch our focus to "long horizon" tasks and desperately increase CoT-depth and token-budgets every time we encounter friction, it feels like hitting some version of this problem is becoming much more likely.  Chain of thought is a fascinating curiosity that's well worth *investigating and explaining*, but diving all the way into scaling it just feels like a scam to use more tokens.  Meanwhile the many variations on chain of thought *(e.g. sketch-of-thought, tree-of-thought, CausalCoT, etc[^90] [^93])* seem much more promising since they actually aim at creating and exploiting new structure.  When it comes to things like *saving tokens, reducing retries, and removing the need for redundant-path self-consistency checking*.. we need to consider whether there's a conflict of interest here for the token-brokers.  It's hard to miss that any focus on explicit world-models / neurosymbolics is really a pivot *backwards* to a market that's oriented around *compute* and not tokens.
+
+[^93]: [CLADDER: Assessing Causal Reasoning in Language Models](https://arxiv.org/pdf/2312.04350v3)
+
+Returning to the earlier point re: *a feedback loop, a check, or a sensor reading*.. you might think the "Alexander problem" here simply disappears in any good agentic system.  Does it though?  If you imagine "linting" at the last step, we find no spelling errors so we're good to proceed, right?  (Think about what would be the equivalent situation with coding agents..) The whole thing about a reasoning chain is that every step needs to be valid, and performing a fundamentally different kind of validation once at the end may tell you nothing.
+
+Insofar as reasoning models work by "internalizing" CoT rather than prompting it, this makes inspection/validation harder.  The emerging picture for so-called "faithless CoT" where the chain does not matter anyway also raises more questions than it answers; see for example **Reasoning Models Don't Always Say What They Think** (Anthropic, 2025) [^94].
+
+We touched earlier on how harnesses and "neurosymbolic scaffolding" *(i.e. bolting on a theorem prover)* can help here, but that's still fairly academic and research-oriented stuff.  (Besides.. by reduction, we should expect to encounter symbolic-equivalents on mundane real-life tasks routinely, regardless of what our tasks superficially look like.  Furthermore we should ask whether the *decoded formalization itself* is correct, since it does us no good to get the right answer to the wrong problem.)  If deeper and deeper chain of thought is basically the defacto plan for multi-step reasoning, this makes it really important to understand how performance drops off as reasoning steps increase.  
+
+The best sources for info seem to be MultiLogiEval[^86] (2024) and LogiEval[^87] (2025), where both very much stand out for their breadth and their bravery.  The first because it directly addresses non-monotonic logics *(mentioned previously, known for things like belief-revision)*, and the second because it addresses not only the primary inference modes *(i.e. deductive, inductive, and abductive)* but also analogy!
+
+Across models and across tasks, neatly summarizing results here is challenging, but phrases like *"not good"* and *"very surprising"* both come to mind.  One summary from the abstract is "*Average accuracy of 68% at depth-1 to 43% at depth-5*", but that sounds like losing 5% per step smoothly, whereas the truth is much more complicated.  Going from 1-hop to 2-hop may cost as much as 35% accuracy on commercial models, and then again going from 2-hop to 3-hop may cost nothing *or even improve things slightly*.  Non-monotonic logics start with terrible performance and *actually improve* with additional hops on apparently harder problems.  There's also a whole section about how *"Larger Open-Source Models Show Decreased Performance Compared to Smaller Models"*.  
+
+As confusing as that picture is, none of this is hard yet!  Which brings us back around to stuff like causal reasoning, and especially the concept of *mediated causality*, where performance on out-of-distribution stuff starts bad and gets worse; not at all degrading smoothly but actually *collapsing rapidly* with additional steps.  For both causal and non-causal multi-step, claims of progress frequently hinge on suspect methodology, failure to properly differentiate reasoning and retrieval.
+
+The absolute worse-case scenario for multi-step is worth mentioning briefly, even though it won't qualify as "simple" reasoning.  This category is algorithmic-reasoning, usually illustrated with puzzles like Towers of Hanoi.
+
+{# 
+
+[^zzz]: [A Critical Review of Causal Reasoning Benchmarks for Large Language Models](https://arxiv.org/abs/2407.08029v1)
+
+
+[^zz]: [Failure Modes of LLMs for Causal Reasoning on Narratives](https://arxiv.org/abs/2410.23884v1) (2025)
+> lower performance whenever events are not narrated in their exact causal order. Similarly, we demonstrate that LLMs struggle with long-term causal reasoning and often fail when the narratives are long and contain many events. Additionally, we show LLMs appear to rely heavily on their parametric knowledge at the expense of reasoning over the provided narrative. This degrades their abilities whenever the narrative opposes parametric knowledge. We extensively validate these failure modes through carefully controlled synthetic experiments, as well as evaluations on real-world narratives. Finally, we observe that explicitly generating a causal graph generally improves performance while naive chain-of-thought is ineffective
+
+#}
+
+[^86]: [Multi-LogiEval](https://arxiv.org/abs/2406.17169) (2024)
+[^87]: [Evaluating the Logical Reasoning Abilities of Large Reasoning Models](https://arxiv.org/html/2505.11854v1) (2025)
+
+[^90]: [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://arxiv.org/abs/2305.10601) (2023), [Sketch-of-Thought: Efficient LLM Reasoning with Adaptive Cognitive-Inspired Sketching](https://arxiv.org/abs/2503.05179) (2025)
+[^91]: Analogy is the mode LLMs are good at!  See [LLMs as Models for Analogical Reasoning](https://arxiv.org/abs/2406.13803) (2024)
+[^94]: [Reasoning Models Don't Always Say What They Think ](https://www.anthropic.com/research/reasoning-models-dont-say-think)
+(Anthropic, 2025)
+[^49]: https://en.wikipedia.org/wiki/Hanlon%27s_razor
+
+
+{#
+
+[Hierarchical Multi-Agent Orchestration for Enhanced Logical Reasoning in Large Language Models](https://openreview.net/pdf?id=4AD6pWGq7G) from anonymous authors
+
+> The central thesis is that logical reasoning capabilities emerge from agent coordination protocols rather than being embedded in individual models.
+
+> Reasoning Type Stratification. Different reasoning types
+have distinct inference patterns: deductive (P ∧ (P → Q) ⊢
+Q), inductive (generalize from specific instances), and abduc-
+tive (infer most likely explanation for observations). Special-
+ized agents handle each reasoning typ
+
+Supposing we're taking *The Way Forward* presumption seriously and it's *not* M+B, it comes with other baggage that feels contradictory. Isn't it remarkable if we are suddenly comfortable assuming that *reasoning is something like a small suite of discrete skills*, and further, that they *will actually compose in natural ways instead of conflicting with each other*, etc?  Not least because, in support of the argument that models *can already* reason, we keep hearing that reasoning is *necessarily an emergent, semi-mystical epiphenomenon which arises from sheer scale*.  But there's a contradiction lurking here; you can't have it both ways!  Recently back from the singularity, you want to solve problems by just smashing together coconuts now, but if that works why did we need the shiny floating tetrahedron?  So it's unclear if this is a "retreat", or a bigger reversal in orthodoxy.  Are erstwhile scruffy hardliners[^57], once loudly checking whether everyone is bitter-pilled[^58] enough, now finding their quiet voice when they say: "*I guess we need hybrid systems everywhere after all.*" ?
+ #}
+
+
+[^55]: {{tufte.wiki('Motte-and-bailey_fallacy')}}
+[^56]:  See also: [Searle on Derrida's motte-and-baily](https://en.wikipedia.org/wiki/Searle%E2%80%93Derrida_debate#Searle_on_il_n'y_a_pas_de_hors-texte) M&B
+[^57]: {{tufte.wiki('Neats_and_scruffies')}}, {{tufte.wiki('Bitter_lesson')}}
+[^4]: [EsoLang-Bench: ...](https://esolang-bench.vercel.app/)
+----------------------------
+
+<a id=objections></a>
+
+{# ### Anticipating Objections
+
+{{tufte.subtitle("""In which we hear from the loyal opposition.""")}}
+
+People will have objections to the framing of all this, or want to get into problem-solving mode for work-arounds, so let's anticipate the main stuff.
+
+* **"I can fix this with a better prompt."**  Ok, but again, children do not need any additional instructions / setup / coaching to play the game, so it still fails the adversarial Turing test as described.  More broadly, how about adding a system-prompt to explicitly coach on resolving counterfactuals?  Again, both bencmarks we've mentioned go there!, but yes, we've definitely [retreated](#tactical-retreat) from studying general reasoning towards something far more domain-specific.
+
+* **"This is bumping into alignment issues, there are rails against counterfactuals to curb mis/disinformation."**  Oh nice one, that could be the case!  But mitigating factors notwithstanding.. still failing.
+
+* **"Hallucination is a known failure mode."**  Ok, sure.  But: *this just isn't a research task; it's no deep question that requires reference-recency or external lookups; it's not supposed to be a very long chain of reasoning; and it isn't very bogged down with any significant weight of context.*  There's a general attitude that **hallucinations happen, but not with advanced models and simple things**.  That's undermined by any small incidence of failure on a thing like this!  Look at it this way:  You almost *need* to have faith that you can handle things like small bool-SAT problems, otherwise you cannot trust *any* of those various branching / control / dispatch constructs that you're using *anywhere* in a larger AI system, right?  If you're nevertheless comfortable with this level of hallucination, presumably you want low temperature tests, maybe a sample/smooth harness around the model that averages multiple responses.  Cool cool, but don't they have that stuff wired up already on the SOTA models that fail this test?  Which brings us around to the idea that..
+
+* **We just need a more involved agentic harness to coerce and cajole the model towards correctness.**  Ok, that is rather a different conversation, for reasons touched on in the [reduction rejoinder](#reduction) and elsewhere.  But let us suppose that it works flawlessly.  By virtue of needing the harness, we'd still know that *models* don't pass the tests.  And again, e.g. EsoLang and Counter benches *both do this*, which is interesting it's own right, but it [retreats from addressing the underlying basic issues](#tactical-retreat).
+
+* **"Maybe the failure rate for man and for machine on this task would actually match up?"**  Ok, but the chore of making that argument is reserved for those who are making claims, so if you want to declare victory.. you're on the hook.  For the Turing angle, you want to find a statistically significant number of people from a variety of backgrounds, and so on.  For the "basic reasoning" or "following basic instructions" angle, it always comes up.. do we really even want to assume human-level performance is the target?  And an additional wrinkle here is that the sheer number of steps may matter more than their difficulty, because error-accumulation over multiple reasoning steps[^79] is known to happen.  *(More on multi-hops [here](#multi-hop))*
+
+* **"We can brute force this using premium access models, more chain of thought, more tokens."**  Ok, sounds evasive and expensive if something like this is your go-to work-around, but you have a certain point there.  Next week's new model, or the next story about the ground-breaking achievements of some mostly-opaque system, will probably overshadow inconvenient questions that are raised by the likes of EsoLang-Bench, Counter-Bench, or counterfactual-colors.
+
+{#
+based on process which is opaque.
+#}
+autobut let us suppose it works flawlessly.  We still find ourselves in the position of bringing out the big guns to get basic reasoning and rule-following that are, according to common wisdom, to be taken for granted.  *(More on CoT [here](#chain-of-thought).)*
+
+For sure it is difficult to be precise about these things, but mostly we don't even try, and boosters and skeptics alike could demonstrate some more effort here.  Do we want to say *modern models* can reason?  Or that *AI systems* can reason lately?  Or *some powerful commercial models* can reason about some things sometimes?  Or maybe we stop somewhat short of all that, and learn to tolerate something more humble and nuanced?  "Lately we build new kinds of things that solve new kinds of problems, even problems with vague definitions and fuzzy edges."
+
+----------------------------
+
+### Conclusion
+
+{{tufte.subtitle("""In which we survey the damage to our hopes and dreams of a free lunch.""")}}
+
+Waxing even more conclusion'ly, thanks for coming to my TED talk.  If I may be so bold, here's a few take-aways.  Hopefully you're at least convinced that counterfactuals are pretty cool, but what else?  Well, two things can be true.  To put it bluntly, poor default performance on Counter-Bench is simultaneously
+
+* **a minor hurdle** for the engineer determined to build a wider system that can handle counterfactuals, and,
+* **a devastating critique** as to whether models can follow instructions or accomplish simple reasoning on novel problems.
+
+And one may say something similar of EsoLang-Bench, etc.  Crucially, **no one is disputing whether harness / prompt / context engineering can work miracles**, because it can!  But if you're clear-eyed about *how little trust* you can actually put in models, then you can be more aware of exactly how much responsibility you need to push elsewhere.
+
+If you are not swayed by counterfactual colors, Counter-Bench, or EsoLang-Bench, there is some other data.  
+
+
+
+[^26]: [On the Eligibility of LLMs for Counterfactual Reasoning: A decompositional Study](https://arxiv.org/pdf/2505.11839), Section B.3 and Table 10
+
+----------------------------
+
+### Bonus Conclusion
+
+{{tufte.subtitle("""In which we risk it all, and then encounter Haddock's Eyes.""")}}
+
+Remember that wild talk earlier about the intersection of logic and language?  Well loooook, I'm as bitter-pilled as the next guy ok, and reluctant to drag anyone back towards any old neats-vs-scruffies types of debate.  But in a post that started with back-to-basics skepticism about three questions "everyone knows the answer to", let's end with more food for thought.
+
+One starting point is chasing down papers related to the Linguistics Olympiad[^29].  
+[^29]: [LINGOLY: A Benchmark of Olympiad-Level Linguistic Reasoning Puzzles in Low-Resource and Extinct Languages](https://arxiv.org/abs/2406.06196)
+
+Just to end with even more food for thought, let's return to a point we teased earlier.  
+
+and the use-vs-mean[^5] distinction? That subject also happens to be closely related to the counterfactual-colors game.   There's a tendency to see challenges like use-vs-mention as trivial or a mere "gotcha", like some kind of linguistic edge-case or a curio that's pulled from some dusty corner of analytic logic and has no real consequences.  But maybe we should take stuff like this more seriously.  One reason is that, whenever you notice something close to a new ontological category or something causing epistemic trouble, there is an opportunity, because one can always learn a lot from a paradox.  The more controversial reason to pay attention is that, no matter how bitter-pilled[^23] and how all-in on sub-symbolics we are, it still seems like we abandon world-models, theory-building, and symbolics at our peril.  Especially for use-cases like code-generation or LLM-backed design work, these things just have a way of coming up.  Maybe having robust internal representation for things like use-vs-mention *is actually required* for avoiding certain category errors, for working well with pointers, for navigating call-by-reference vs call-by-value, and just fundamentally *all kinds* of topics in computer-science that might be related to redirection, substitution, abstraction.   #}
+
+
+----------------------------
+
+### References 
+
+{#
+More controversionally, since this post is already indulging in other kinds of back-to-basics skepticism and level-setting..  well look. I'm as bitter-pilled[^23] as the next guy, and would not want to stray too close to the well-trodden neats-vs-scruffies debate[^29]! 
+[^37]: {{tufte.wiki('Counterfactual_thinking')}}
+#}
+
+[^1]: {{tufte.wiki('Counterfactual_thinking')}}, {{tufte.wiki('Counterfactual_conditional')}}, [Encyclopedia of Philosophy](https://plato.stanford.edu/entries/counterfactuals/)
+[^3]: {{tufte.wiki('Contextualism')}}
+[^5]: {{tufte.wiki('Use-Mention Distinction')}} -- https://en.wikipedia.org/wiki/Use%E2%80%93mention_distinction
+[^6]: https://en.wikipedia.org/wiki/Working_hypothesis
+[^7]: [Adversarial Poetry as a Universal Single-Turn Jailbreak Mechanism in Large Language Models](https://arxiv.org/abs/2511.15304)
+[^11]: [Causal inference notebook](https://samuel-book.github.io/causal_inference_notebook)
+[^12]: [On Robustness and Reliability of Benchmark-Based Evaluation of LLMs](https://arxiv.org/html/2509.04013v1) (2025)
+[^13]: [Logical Consistency of Large Language Models in Fact-Checking](https://arxiv.org/html/2412.16100v2) (2025)
+[^14]: [Negation: A Pink Elephant in the Large Language Models' Room?](https://arxiv.org/abs/2503.22395v2) (2025)
+[^17]: For a good time, go pester your friendly neighborhood mathematician about non-unique factorization domains.
+[^33]: e.g. effectively diagnosing problems based on presence or absence of errors in this or that log, errors in runs, updates, or in deploys, etc  
+[^42]: {{tufte.wiki('Production_system_%28computer_science%29')}}
+[^41]: {{tufte.wiki('Reduction_(complexity)')}}
+[^43]: [Fractured Entangled Hypothesis](https://arxiv.org/html/2505.11581v1) (2025)
+[^18]: [Evaluating the World Model Implicit in a Generative Model](https://arxiv.org/abs/2406.03689) (2024) 
+[^73]: [Less Is More for Multi-Step Logical Reasoning of LLM Generalisation Under Rule Removal, Paraphrasing, and Compression](https://arxiv.org/html/2512.06393v1) (2025)
+[^66]: [Sobel Sequence](https://en.wikipedia.org/wiki/Counterfactual_conditional#Non-monotonicity)
+[^74]: [Detecting hallucinations in large language models using semantic entropy](https://www.nature.com/articles/s41586-024-07421-0)
+[^79]: [Multi-Step Reasoning with Large Language Models, a Survey](https://arxiv.org/html/2407.11511v3)
+{#
+ON THE ELIGIBILITY OF LLMS FOR COUNTERFACTUAL
+REASONING: A DECOMPOSITIONAL STUDY 
+https://arxiv.org/pdf/2505.11839
+
+https://en.wikipedia.org/wiki/Haddocks%27_Eyes
+
+Categorical Homotopy Theory for Large Language Models
+https://arxiv.org/pdf/2508.10018
+#}
+{# <hr style="width:98%;border-bottom:1px solid #efefef;"> #}
