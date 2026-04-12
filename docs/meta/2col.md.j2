@@ -1,0 +1,32 @@
+---
+active: false
+draft: true
+title: 2col example
+orphan: true
+tags: ['meta']
+---
+{% import 'macros/base.j2' as macros -%}{% import 'macros/site.j2' as site -%}{% import 'macros/timeline.j2' as timeline -%}{% import 'macros/tufte.j2' as tufte -%}
+
+## Two-column Examples
+{%set ludwig=macros.img_link("ludwig.png", mkdocs, "20%",class="")%}
+{%set lorem_ip="""
+<br/>Stands at the intersection 
+                of art and science, transforming raw numbers into compelling visual narratives. 
+                In an age of information abundance, the ability to communicate quantitative 
+                insights clearly and elegantly has become essential. This essay explores the 
+                principles of effective visualization, drawing upon the pioneering work of 
+                Edward Tufte and other luminaries in the 
+                field. We examine how careful attention to detail, respect for data integrity, 
+                and aesthetic refinement combine to create visualizations that both inform 
+                and inspire."""%}
+{{tufte.layout_columns(col1=lorem_ip,col2=macros.img_link("ludwig.png", mkdocs, "65%",class=""))}}
+
+{{tufte.layout_columns(col1="""**testing markdown-bold** and [hyperlinking](#) """+lorem_ip,col2=macros.img_link("ludwig.png", mkdocs, "33%",class=""))}}
+
+{{tufte.layout_columns(col2="testing 2:1" + lorem_ip, style1='flex:2',style2='flex:1',col1=macros.img_link("ludwig.png", mkdocs, "20%",class=""))}}
+{{tufte.layout_columns(col2="testing 1:2" + lorem_ip, style1='flex:1',style2='flex:2',col1=macros.img_link("ludwig.png", mkdocs, "20%",class=""))}}
+{{tufte.layout_columns(col2="testing 1:1" + lorem_ip, style1='flex:1',style2='flex:1',col1=ludwig)}}
+{{tufte.layout13(col2="layout13 - testing 1:3",col1=macros.img_link("ludwig.png", mkdocs, "20%",class=""))}}
+
+
+{# {{tufte.layout_columns()}} #}
