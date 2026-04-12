@@ -1,0 +1,1 @@
+<div id=toc_inlined_tags style="display:none;"><span style="font-size:smaller;font-weight:bold; font-style: oblique;">TAGS:&nbsp;</span> {%for t in (page.meta|default({})).tags | default([])%} {%if not orphan%}<a href=/{{config.site_name}}/tags#{{t.replace(' ','-')}}>{%endif%}{{t}}{%if not orphan%}</a>{%endif%}{{',' if not loop.last else ''}}{%endfor%}</div>
