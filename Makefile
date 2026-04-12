@@ -19,8 +19,8 @@ $(call mk.import.plugins, actions.mk docs.mk pdoc.mk py.mk)
 
 __main__: help.local
 
-clean: flux.stage/clean py.clean docker.pymcmas.clean
-	@# Project Clean {`py.clean docker.pymcmas.clean`}
+clean: flux.stage/clean py.clean 
+	@# Project Clean
 
 build: flux.stage/build docs
 	@# Project build

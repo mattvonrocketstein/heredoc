@@ -22,13 +22,6 @@
   "jinja": {
     "template_includes": ['docs'],
         "vars": {
-      "pynchon_repo_url": "https://github.com/Robot-Wranglers/pynchon",
-      "mcmas_mirror_repo":"https://github.com/mattvonrocketstein/mcmas",
-      "mcmas_mirror":"https://github.com/mattvonrocketstein/mcmas",
-      "mcmas_manual":"https://github.com/mattvonrocketstein/mcmas/blob/v1.3.0/doc/manual.pdf",
-      "mcmas_docker":"https://github.com/mattvonrocketstein/docker-mcmas",
-      "mcmas_official": "https://sail.doc.ic.ac.uk/software/mcmas/",
-      "mcmas_examples": "https://github.com/mattvonrocketstein/mcmas/tree/main/examples",
     }
   },
 }
