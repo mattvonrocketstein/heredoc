@@ -1,0 +1,21 @@
+{% set site_env=mkdocs.config.site_env|default('prod')%}
+{% set is_draft=metadata.draft|default('draft' in path) %}
+{% set page_title = (metadata.title|default(path.split('/')[-1].replace('-',' ').replace('_',' ').split('.')[0])).title() %}
+{% set page_active = (metadata.active|default(true)) %}
+{% set page_url = metadata.url | default(path) %}
+{% set page_mod = metadata.modified | default('') %}
+{% set page_url = page_url[(mkdocs.config.docs_root|length)+1:]%}
+{% set page_url = '/'+mkdocs.config.site_name + '/' + page_url %}
+{% set page_url = page_url.split('.md')[0] %}
+<tr>
+  <td><a href="{{page_url}}">{{page_title}}</a></td>
+  <td>{{page_mod|default('?')}}</td>
+{% if site_env == 'dev' %}
+  <td>{{"✅" if is_draft else '❌'}}</td>
+  <td>{{"✅" if page_active else '❌'}} </td>
+{% endif %}
+  <td>{%if metadata.tags|default(false) %}
+  {% for tag in metadata.tags %}<a href=/{{mkdocs.config.site_name}}/tags#{{tag}}>{{tag}}</a>{{', ' if not loop.last else ''}}{%endfor%}
+  {% else %}(<i>none</i>)
+  {% endif %}</td>
+</tr>

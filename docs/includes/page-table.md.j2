@@ -1,0 +1,28 @@
+{% set site_env=mkdocs.config.site_env|default('prod')%}
+
+{%if h4|default(false)%}
+#### {{h4}}
+{%endif%}
+
+{% set default_caption = ""%}
+<table>
+<caption>{{caption|default(default_caption)}}</caption>
+<tr><th>Title</th>
+<th>Modified</th>
+{%if site_env=='dev'%}
+<th>Draft</th>
+<th>Active</th>
+{%endif%}
+<th>Tags</th></tr>
+{% for path,metadata in pages.items() %}
+{%include "includes/page-row.md.j2" %}
+{%endfor%}
+</table>
+<center>
+{% set default_footer = (pages|length|string) + ' items total'%}
+<footer style="text-align:right;">
+<i>{{footer|default(default_footer)}}</i>
+</footer>
+</center>
+
+
